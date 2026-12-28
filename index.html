@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>для тебя 🌸</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+#final{position:absolute;z-index:4;top:64%;width:100%;text-align:center;font:34px "Marck Script",Georgia,cursive;color:#ffe4ed;text-shadow:0 0 20px #ff4d8c;opacity:0;transition:opacity 1.5s;pointer-events:none}#final.show{opacity:1}
+html,body{margin:0;height:100%;background:#08050b;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#fff}
+*{box-sizing:border-box}
+#app{position:relative;width:min(100vw,56.25vh);height:100%;margin:auto;overflow:hidden;background:linear-gradient(155deg,#17101d 0%,#0d0912 58%,#210b19 100%);box-shadow:0 0 70px #0009}
+.scr{position:absolute;inset:0;display:none}.scr.on{display:block}
+#chat{background:radial-gradient(ellipse at 50% 25%,#382033 0%,#19121e 48%,#100d15 100%)}
+#chat:before{content:"✧     ·      ✦      ·     ✧";position:absolute;top:24%;width:100%;text-align:center;color:#e9a9c366;letter-spacing:13px;font-size:15px}
+#msg{position:absolute;left:7%;right:7%;bottom:17%;width:auto;padding:17px;border:1px solid #ffffff12;border-radius:22px;background:#ffffff09;box-shadow:0 18px 55px #0005;backdrop-filter:blur(12px)}
+#msg p{display:block;margin:0 0 13px;padding:12px 15px;background:linear-gradient(135deg,#4a293e,#302033);border:1px solid #ffffff12;border-radius:16px;font:italic 600 19px Georgia,serif;letter-spacing:.3px;color:#ffe4ed}
+#open{width:100%;padding:14px;border:1px solid #ffc0d533;border-radius:14px;background:linear-gradient(110deg,#b84b75,#773456);color:#fff;font:650 15px system-ui;letter-spacing:.5px;cursor:pointer;box-shadow:0 8px 25px #a52c5940;transition:transform .2s,filter .2s}
+#open:active{transform:scale(.98);filter:brightness(1.12)}
+#load div{position:absolute;left:50%;top:45%;width:64px;margin-left:-32px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#load i{height:29px;border-radius:6px;background:#2a2833;animation:p .8s infinite alternate}
+@keyframes p{to{background:#44404f}}
+#main{background:radial-gradient(ellipse at 50% 39%,#57152f 0%,#2b0d20 42%,#100a15 82%)}
+#main:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,190,210,.035) 0px,rgba(255,190,210,.035) 1px,transparent 2px,transparent 5px),linear-gradient(180deg,#ffffff08,transparent 28%,transparent 75%,#0005)}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#title{position:absolute;z-index:2;top:4%;width:100%;text-align:center;font:32px "Marck Script",Georgia,cursive;letter-spacing:1px;color:#ffe0e9;text-shadow:0 0 22px #ff82ad88}
+#heart{position:absolute;z-index:4;top:39%;left:0;width:100%;text-align:center;color:#ff8eae;font:normal 104px/1 Georgia,serif;text-shadow:0 0 12px #fff2,0 0 35px #ff4d8c,0 0 85px #ff174f;opacity:0;transform:scale(.35);pointer-events:none;transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}#heart.show{opacity:1;transform:scale(1);animation:heartbeat 1.7s ease-in-out 1.2s infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.13);opacity:1}}
+#code{position:absolute;z-index:2;left:4%;right:4%;bottom:2%;height:22%;background:#100d16eF;border:1px solid #ffffff17;border-radius:16px;overflow:hidden;font:11px/17px ui-monospace,Consolas,monospace;box-shadow:0 15px 45px #0008}
+#bar{height:34px;line-height:34px;padding-left:13px;color:#a69aa9;border-bottom:1px solid #ffffff12;font-size:10px;letter-spacing:.4px}
+#bar b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+#view{position:absolute;top:33px;bottom:0;left:0;right:0;overflow:hidden}
+#lines{position:absolute;width:100%}
+.l{white-space:pre;height:17px;color:#c9c4d4}.l span{display:inline-block;width:26px;text-align:right;margin-right:12px;color:#4d4858}
+.l.cur{background:#ffffff0d}em{font-style:normal;color:#ff6f91}s{text-decoration:none;color:#a8d98a}u{text-decoration:none;color:#e8b465}
+</style></head><body>
+<div id="app">
+ <div id="chat" class="scr on"><div id="msg"><p>для тебя 🌸</p><button id="open">открыть</button></div></div>
+ <div id="load" class="scr"><div><i></i><i></i><i></i><i></i></div></div>
+ <div id="main" class="scr"><canvas id="c"></canvas><div id="title"></div><div id="heart" aria-label="сердечко">♥</div>
+  <div id="final"></div>
+  <div id="code"><div id="bar"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b><b style="background:#28c840"></b> &nbsp;bloom.py — main()</div><div id="view"><div id="lines"></div></div></div>
+ </div>
+</div>
+<script>
+// ===== Можно менять =====
+const WORD = "для тебя ";      // из этих букв сделана роза
+const TITLE = "для тебя:";     // надпись сверху
+const FINAL = "ты моё чудо";   // надпись под сердцем
+// ========================
+const $=id=>document.getElementById(id), show=id=>document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
+const clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>{x=clamp(x);return x*x*(3-2*x)}, rnd=Math.random;
+
+const src=`import math
+
+WORD = "${WORD}"
+# spiral: big petals outside, small inside
+PETALS = [spiral(i, angle=i * 2.39996)
+          for i in range(30)]
+
+def petal(screen, p, bloom, yaw):
+    length = p.length * (0.35 + 0.65 * bloom)
+    width = p.width * (0.45 + 0.55 * bloom)
+    angle = p.angle + yaw + (1 - bloom) * 1.4
+    light = clamp(0.5 - 0.55 * facing(angle))
+    shape = curve(length, width).rotate(angle)
+    screen.shadow(shape)
+    screen.fill(shape, gradient(light))
+    screen.rim(shape, light)
+
+def render(screen, t):
+    bloom = (t - 0.7) / 4.3
+    for p in PETALS:
+        petal(screen, p, ease(bloom), t * 0.16)
+    screen.letters(WORD)
+    screen.glow(strength=0.3)
+
+def dissolve(screen, t):
+    for p in screen.particles():
+        p.x += p.vx * t
+        p.y += math.sin(t * 3 + p.phase)
+        p.fade(1.7)
+
+def main():
+    screen = Screen(title="${TITLE}")
+    while screen.open:
+        t = screen.time % 15
+        if t < 10.6:
+            render(screen, t)
+        else:
+            dissolve(screen, t)
+
+main()`.split('\n');
+$('lines').innerHTML=src.map((s,i)=>'<div class="l"><span>'+(i+1)+'</span>'+
+ s.replace(/("[^"]*")|\b(import|def|for|in|if|else|while|return)\b|\b(\d+(?:\.\d+)?)\b|(\.\d+)/g,
+ (m,q,k,n,d)=>q?'<s>'+q+'</s>':k?'<em>'+k+'</em>':'<u>'+m+'</u>')+'</div>').join('');
+
+const cv=$('c'),g=cv.getContext('2d');
+let W,H,S,parts=[],start=0,dust=[];
+function size(){const d=Math.min(devicePixelRatio||1,2);W=$('app').clientWidth;H=$('app').clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+ S=Math.min(W*.39,H*.25)}
+addEventListener('resize',size);
+for(let i=0;i<22;i++)dust.push({x:rnd(),y:rnd(),r:1+rnd()*3,v:.008+rnd()*.02,p:rnd()*7});
+
+// слои розы
+const mk=()=>document.createElement('canvas');
+const A=mk(),a2=A.getContext('2d',{willReadFrequently:true}), T=mk(),t2=T.getContext('2d');
+let N=0,textKey='';
+// лепестки: снаружи внутрь [сколько, длина, полуширина, поворот слоя]
+// лепестки идут по спирали: снаружи большие, внутри маленькие
+const PETALS=[];for(let i=0;i<30;i++){const f=i/29, len=1.1*Math.pow(1-f,.92)+.17;
+ PETALS.push({l:f*6,len:len*(1+.04*Math.sin(i*5)),w:len*(.60+.18*f),a:i*2.39996})}
+
+function prepare(){ // буквы рисуются один раз
+ const n=Math.ceil(S*3), d=cv.width/W, key=n+':'+d; if(key===textKey)return; textKey=key;N=n;
+ for(const c of [A,T]){c.width=c.height=Math.round(n*d)}
+ a2.setTransform(d,0,0,d,0,0);t2.setTransform(d,0,0,d,0,0);
+ const fs=Math.max(5.5,S/27);t2.font=`bold ${fs}px ui-monospace,Consolas,monospace`;t2.textBaseline='top';t2.fillStyle='#fff';
+ for(let r=0;r*fs<n;r++)t2.fillText(WORD.repeat(Math.ceil(n/(fs*.6*WORD.length))+2),-(r*3%WORD.length)*fs*.6,r*fs);
+}
+function petal(p,open,yaw){
+ const L=p.len*S*(.35+.65*open), w=p.w*S*(.45+.55*open), ang=p.a+yaw+(1-open)*1.4;
+ // свет падает сверху слева
+ const lit=clamp(.5-.55*(Math.cos(ang)*.6+Math.sin(ang)*.8));
+ a2.save();a2.rotate(ang);
+ const path=()=>{a2.beginPath();a2.moveTo(0,0);
+  a2.bezierCurveTo(L*.22,-w*.62, L*.62,-w*1.08, L*.86,-w*.66);
+  a2.bezierCurveTo(L*1.01,-w*.42, L*1.02,-w*.12, L*.97,0);
+  a2.bezierCurveTo(L*1.02,w*.12, L*1.01,w*.42, L*.86,w*.66);
+  a2.bezierCurveTo(L*.62,w*1.08, L*.22,w*.62, 0,0);a2.closePath()};
+ path();
+ const gr=a2.createRadialGradient(0,0,L*.1,0,0,L*1.05), k=p.l*1.2;
+ gr.addColorStop(0,`hsl(${340+k} 85% 9%)`);
+ gr.addColorStop(.5,`hsl(${343+k} 82% ${17+lit*9}%)`);
+ gr.addColorStop(.82,`hsl(${345+k} 80% ${27+lit*18}%)`);
+ gr.addColorStop(1,`hsl(${350+k} 82% ${34+lit*36}%)`);
+ a2.shadowColor='rgba(20,0,6,.85)';a2.shadowBlur=S*.09*(cv.width/W);
+ a2.fillStyle=gr;a2.fill();a2.shadowBlur=0;
+ // светлая кромка на кончике
+ a2.clip();a2.lineCap='round';
+ a2.beginPath();a2.moveTo(L*.6,-w*.93);a2.bezierCurveTo(L*1.08,-w*.62,L*1.04,-w*.1,L*.97,0);a2.bezierCurveTo(L*1.04,w*.1,L*1.08,w*.62,L*.6,w*.93);
+ a2.strokeStyle=`rgba(255,${170+lit*55|0},${185+lit*45|0},${.12+lit*.28})`;a2.lineWidth=S*.075;a2.stroke();
+ a2.lineWidth=S*.018;a2.strokeStyle=`rgba(255,225,230,${.25+lit*.6})`;a2.stroke();
+ a2.restore();
+}
+function rose(t){
+ prepare();
+ const b=(t-.7)/4.3, yaw=t*.16;
+ a2.clearRect(0,0,N,N); if(b<=0)return;
+ a2.save();a2.translate(N/2,N/2);a2.scale(1,.93);
+ for(const p of PETALS){
+  const o=ease(b*1.7-(6-p.l)*.11); if(o>0){a2.globalAlpha=clamp(o*3);petal(p,o,yaw)}
+ }
+ a2.globalAlpha=1;
+ const c=ease(b*2);
+ for(let i=0;i<14;i++){const q=i*2.4+yaw,r=Math.sqrt(i)*S*.014;a2.fillStyle=i%3?'#ffc45e':'#fff0b0';a2.globalAlpha=c;a2.beginPath();a2.arc(Math.cos(q)*r,Math.sin(q)*r,S*.011,0,7);a2.fill()}
+ a2.restore();a2.globalAlpha=1;
+ const x=W/2-N/2, y=H*.43-N/2;
+ // мягкое свечение
+ const gl=g.createRadialGradient(W/2,H*.43,0,W/2,H*.43,S*1.7*ease(b));
+ gl.addColorStop(0,`rgba(255,40,90,${.28+.05*Math.sin(t*2.5)})`);gl.addColorStop(.6,'rgba(200,20,70,.14)');gl.addColorStop(1,'rgba(200,20,70,0)');
+ if(b>.02){g.fillStyle=gl;g.fillRect(0,0,W,H)}
+ g.globalCompositeOperation='source-over';g.globalAlpha=.86;g.drawImage(A,x,y,N,N);g.globalAlpha=1;
+ // поверх — та же роза, вырезанная буквами и чуть ярче
+ a2.globalCompositeOperation='destination-in';a2.drawImage(T,0,0,N,N);a2.globalCompositeOperation='source-over';
+ g.drawImage(A,x,y,N,N);g.globalCompositeOperation='lighter';g.globalAlpha=.28;g.drawImage(A,x,y,N,N);
+ g.globalAlpha=1;g.globalCompositeOperation='source-over';
+}
+function burst(){ // роза -> частицы, у каждой своё место в сердце
+ parts=[];rose(10.6);
+ const d=A.width/N,data=a2.getImageData(0,0,A.width,A.height).data,step=Math.max(3,S/44);
+ for(let j=0;j<N;j+=step)for(let i=0;i<N;i+=step){
+  const n=((j*d|0)*A.width+(i*d|0))*4;if(data[n+3]<90)continue;
+  const q=rnd()*6.283,k=rnd()<.45?.96+rnd()*.07:Math.sqrt(rnd()),u=S/15*k;
+  parts.push({x:W/2-N/2+i,y:H*.43-N/2+j,c:`rgb(${data[n]},${data[n+1]},${data[n+2]})`,
+   hx:16*Math.sin(q)**3*u,hy:-(13*Math.cos(q)-5*Math.cos(2*q)-2*Math.cos(3*q)-Math.cos(4*q))*u,
+   h:`hsl(${335+rnd()*20} 100% ${58+rnd()*28}%)`,s:1.3+rnd()*2,w:rnd(),p:rnd()*7})}
+}
+function heart(x,y,r){g.beginPath();g.moveTo(x,y+r);
+ g.bezierCurveTo(x-r*2,y-r*.3,x-r*.8,y-r*1.6,x,y-r*.5);
+ g.bezierCurveTo(x+r*.8,y-r*1.6,x+r*2,y-r*.3,x,y+r);g.fill()}
+let last=0,burstDone=false,line=0,taps=[];
+$('main').addEventListener('pointerdown',e=>{const r=$('app').getBoundingClientRect();
+ for(let i=0;i<12;i++)taps.push({x:e.clientX-r.left,y:e.clientY-r.top,vx:(rnd()-.5)*160,vy:-60-rnd()*140,r:4+rnd()*8,a:1});
+ window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light')});
+function frame(now){
+ const t=((now-start)/1000)%20,dt=Math.max(0,Math.min((now-last)/1000,.05));last=now;
+ g.clearRect(0,0,W,H);
+ for(const d of dust){d.y+=d.v*dt*2;if(d.y>1)d.y=0; // падающие лепестки
+  const x=(d.x+Math.sin(now/1100+d.p)*.04)*W,y=d.y*H,r=3+d.r*2,an=now/900+d.p;
+  g.fillStyle='#e8486f88';g.beginPath();g.ellipse(x,y,r,r*(.25+.4*Math.abs(Math.sin(an))),an,0,7);g.fill()}
+ if(t<10.6){burstDone=false;rose(t);
+  const vis=ease((t-3)/2);g.fillStyle='#ffe9f2'; // искры
+  for(let i=0;i<28;i++){const q=i*2.4+t*.12,R=S*(1.05+.35*((i*.618)%1)),f=Math.max(0,Math.sin(t*2+i*1.7))**4;
+   const x=W/2+Math.cos(q)*R,y=H*.43+Math.sin(q)*R,l=2+7*f;g.globalAlpha=f*vis;
+   g.fillRect(x-l,y-.6,l*2,1.2);g.fillRect(x-.6,y-l,1.2,l*2)}
+  g.globalAlpha=1}
+ else{if(!burstDone){burst();g.clearRect(0,0,W,H);burstDone=true}
+  const a=t-10.6,beat=a>3?1+.06*Math.max(0,Math.sin(a*4.5))**3:1,out=1-ease((t-19)/1);
+  const gl=g.createRadialGradient(W/2,H*.43,0,W/2,H*.43,S*1.6);
+  gl.addColorStop(0,`rgba(255,50,110,${.35*ease(a/3)*out*beat})`);gl.addColorStop(1,'rgba(255,30,90,0)');
+  g.fillStyle=gl;g.fillRect(0,0,W,H);
+  for(const p of parts){const m=ease((a-p.w*.9)/2.2),sw=Math.sin(m*Math.PI)*S*.45;
+   const x=p.x+(W/2+p.hx*beat-p.x)*m+Math.cos(p.p+m*4)*sw,y=p.y+(H*.43+p.hy*beat-p.y)*m+Math.sin(p.p+m*4)*sw;
+   g.globalAlpha=out*(.75+.25*Math.sin(now/200+p.p*9));g.fillStyle=m>.5?p.h:p.c;g.fillRect(x,y,p.s,p.s)}
+  g.globalAlpha=1}
+ $('final').textContent=FINAL;$('final').classList.toggle('show',t>13.6&&t<19);
+ taps=taps.filter(p=>p.a>0);g.fillStyle='#ff7aa5';
+ for(const p of taps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.a-=dt*.6;g.globalAlpha=clamp(p.a);heart(p.x,p.y,p.r)}
+ g.globalAlpha=1;
+ $('title').textContent=TITLE.slice(0,Math.floor(t*9));
+ const pos=clamp(t/14)*(src.length-1);
+ $('lines').style.top=Math.min(8,45-pos*17)+'px';
+ const i=pos|0;if(i!==line){$('lines').children[line].classList.remove('cur');line=i;$('lines').children[i].classList.add('cur')}
+ requestAnimationFrame(frame);
+}
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+$('open').onclick=()=>{show('load');setTimeout(()=>{show('main');size();start=last=performance.now();requestAnimationFrame(frame)},900)};
+</script></body></html>
